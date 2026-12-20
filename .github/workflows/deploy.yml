@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+      branches: [main]
   
   workflow_dispatch:
 
@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-	  - name: Checkout repository
+       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           ref: main
@@ -34,7 +34,7 @@ jobs:
       - name: Build Astro site
         uses: withastro/action@v6
         with:
-		  node-version: 26
+          node-version: 26
 
   deploy:
     needs: build
@@ -46,4 +46,4 @@ jobs:
     steps:
       - name: Deploy to Github Pages
         id: deployment
-        uses: actions/deploy-page@v5
+        uses: actions/deploy-pages@v5
