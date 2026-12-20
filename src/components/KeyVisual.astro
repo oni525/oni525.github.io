@@ -1,0 +1,26 @@
+---
+import { Image } from "astro:assets";
+import magic from "../assets/images/magic.png";
+---
+<Image
+	class="key-visual"
+	src={magic}
+	alt="秋の草原と魔法を使う犬のイラスト"
+	width={Math.min(2560, magic.width)}
+	format="webp"
+	quality={90}
+	priority
+/>
+
+<style>
+	.key-visual {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center;
+		z-index: 0;
+	}
+</style>

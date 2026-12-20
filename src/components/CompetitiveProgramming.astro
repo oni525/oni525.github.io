@@ -1,0 +1,47 @@
+---
+import Rating from "./Rating.astro";
+import { getAtCoderColor } from "../lib/atcoder";
+import { getCodeforcesColor } from "../lib/codeforces";
+import ratings from "../data/ratings.json";
+
+const atcoderRating = ratings.atcoder;
+const codeforcesRating = ratings.codeforces;
+---
+<section id="competitiveprogramming">
+	<h2>Competitive Programming</h2>
+	<div class="ratings">
+		<Rating	
+			name="AtCoder"
+			rating={atcoderRating}
+			color={getAtCoderColor(atcoderRating)}
+			profileUrl="https://atcoder.jp/users/kuratsuji"
+		/>
+		<Rating
+			name="codeforces"
+			rating={codeforcesRating}
+			color={getCodeforcesColor(codeforcesRating)}
+			profileUrl="https://codeforces.com/profile/kuratsuji"
+		/>
+	</div>
+</section>
+
+<style>
+	#competitiveprogramming {
+		background-color: #20291E;
+		padding: 40px;
+		color: white;
+	}
+	
+	.ratings {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 48px;
+	}
+
+	@media (max-width: 600px) {
+		.ratings {
+			grid-template-columns: 1fr;
+			gap: 32px;
+		}
+	}
+</style>

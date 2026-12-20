@@ -1,0 +1,136 @@
+---
+import { artworks } from "../data/artworks";
+import { Image } from "astro:assets";
+---
+<section id="gallery">
+	<h2>Gallery</h2>
+
+	{artworks.map(artwork => (
+		<figure>
+			<button
+				class="artwork-button"
+				aria-label={`拡大表示:${artwork.title}`}
+				data-full-src={artwork.src.src}
+			>
+				<Image
+					class="artwork"
+					src={artwork.src}
+					alt={artwork.alt}
+					width={Math.min(1000, artwork.src.width)}
+					widths={[400, 800, 1200, 1600, 2000]}
+					sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1330px) calc(80vw - 64px), 1000px"
+					format="webp"
+					quality={90}
+					loading="lazy"
+				/>
+			</button>
+			<figcaption>{artwork.title}</figcaption>
+			{artwork.pixivUrl && (
+				<a href={artwork.pixivUrl}> View on pixiv</a>
+			)}
+		</figure>
+	))}
+	<dialog id="artwork-dialog">
+		<button id="close-dialog">閉じる</button>
+		<img id="preview-image" alt="" />
+	</dialog>
+</section>
+
+<style>
+	#gallery {
+		background: linear-gradient(
+			to bottom,
+			rgb(255 255 240 / 0%)    0px,
+			rgb(255 255 240 / 7%)   40px,
+			rgb(255 255 240 / 26%)  80px,
+			rgb(255 255 240 / 50%) 120px,
+			rgb(255 255 240 / 74%) 160px,
+			rgb(255 255 240 / 93%) 200px,
+			ivory 240px
+		);
+		padding: 40px;
+		padding-top: 280px;
+	}
+
+	figure {
+		width: 80%;
+		max-width: 1000px;
+		margin: 40px auto;
+	}
+	
+	.artwork {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	@media (max-width: 600px) {
+		figure {
+			width: 100%;
+			margin: 24px auto;
+		}
+		#gallery {
+			padding-left: 16px;
+			padding-right: 16px;
+		}
+	}
+
+	dialog {
+		border: none;
+		background: transparent;
+		color: white;
+		max-width: 95vw;
+		max-height: 95dvh;
+		padding: 12px;
+	}
+
+	#preview-image {
+		display: block;
+		max-width: 85vw;
+		max-height: 80dvh;
+		width: auto;
+		height: auto;
+	}
+
+	dialog::backdrop {
+		background-color: rgb(0 0 0 / 90%);
+	}
+
+	.artwork-button {
+		display: block;
+		width: 100%;
+		border: none;
+		padding: 0;
+		background: transparent;
+		cursor: zoom-in;
+	}
+
+	.artwork-button:focus-visible {
+		outline: 2px solid #35412C;
+		outline-offset: 6px;
+	}
+</style>
+
+<script>
+	const dialog = document.querySelector<HTMLDialogElement>("#artwork-dialog");
+	const preview = document.querySelector<HTMLImageElement>("#preview-image");
+	const closeButton = document.querySelector<HTMLButtonElement>("#close-dialog");
+	const buttons = document.querySelectorAll<HTMLButtonElement>(".artwork-button");
+	
+	if (dialog && preview && closeButton) {
+		buttons.forEach(button => {
+			const image = button.querySelector("img");
+			
+			if (!image) return;
+
+			button.addEventListener("click", () => {
+				preview.src = button.dataset.fullSrc ?? image.src;
+				preview.alt = image.alt;
+				dialog.showModal();
+			});
+		});
+		closeButton.addEventListener("click", () => {
+			dialog.close();
+		})
+	}
+</script>

@@ -1,0 +1,56 @@
+---
+import Header from "../components/Header.astro";
+import KeyVisual from "../components/KeyVisual.astro";
+import Gallery from "../components/Gallery.astro";
+import Code from "../components/CompetitiveProgramming.astro";
+import About from "../components/About.astro";
+
+const siteName: string = "kuratsuji";
+---
+
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{siteName}</title>
+	</head>
+
+	<body>
+		<KeyVisual />
+		<Header siteName={ siteName } />
+
+		<main>
+			<Gallery />
+			<Code />
+			<About />
+		</main>
+
+		<div class="ending" aria-hidden="true"></div>
+	</body>
+</html>
+
+<style is:global>
+	* {
+		box-sizing: border-box;
+	}
+
+	body {
+		margin: 0;
+		color: #35412C;
+	}
+</style>
+
+<style>
+	main {
+		position: relative;
+		z-index: 1;
+	}
+
+	.ending {
+		height: 100dvh;
+	}
+
+</style>
