@@ -25,6 +25,45 @@ if (
 	let currentIndex = 0;
 	let loadId = 0;
 
+	const renderDescription = (description: string): void => {
+		const urlPattern = /(https?:\/\/[^\s]+)/g;
+		const parts = description.split(urlPattern);
+					
+		previewDescription.replaceChildren();
+		previewDescription.hidden = !description;
+
+		parts.forEach(part => {
+			if (part.startsWith("https://") || part.startsWith("http://")) {
+				const link = document.createElement("a");
+
+				link.href = part;
+				link.textContent = `${getSiteName(part)}↗︎`;
+				link.target = "_blank";
+				link.rel = "noopener noreferrer";
+
+				previewDescription.append(link);
+			} else {
+				previewDescription.append(part);
+			}
+		});
+	};
+
+	const updateCaption = (button: HTMLButtonElement): void => {
+		previewTitle.textContent = button.dataset.title ?? "";
+
+		const date = button.dataset.date ?? "";
+
+		previewDate.dateTime = date;
+		previewDate.textContent = date.replace("-", ".");
+
+		renderDescription(button.dataset.description ?? "");
+
+		const pixivUrl = button.dataset.pixivUrl ?? "";
+
+		previewPixiv.href = pixivUrl;
+		previewPixiv.hidden = !pixivUrl;
+	};
+
 	const showArtwork = async (index: number): Promise<void> => {
 		const button = buttons[index];
 
@@ -65,41 +104,8 @@ if (
 
 		preview.src = thumbnailSrc;
 		preview.alt = image.alt;
-
-		previewTitle.textContent = button.dataset.title ?? "";
-
-		const date = button.dataset.date ?? "";
-
-		previewDate.dateTime = date;
-		previewDate.textContent = date.replace("-", ".");
-
-		const description = button.dataset.description ?? "";
-
-		const urlPattern = /(https?:\/\/[^\s]+)/g;
-		const parts = description.split(urlPattern);
-					
-		previewDescription.replaceChildren();
-		previewDescription.hidden = !description;
-
-		parts.forEach(part => {
-			if (part.startsWith("https://") || part.startsWith("http://")) {
-				const link = document.createElement("a");
-
-				link.href = part;
-				link.textContent = `${getSiteName(part)}↗︎`;
-				link.target = "_blank";
-				link.rel = "noopener noreferrer";
-
-				previewDescription.append(link);
-			} else {
-				previewDescription.append(part);
-			}
-		});
-
-		const pixivUrl = button.dataset.pixivUrl ?? "";
-
-		previewPixiv.href = pixivUrl;
-		previewPixiv.hidden = !pixivUrl;
+		
+		updateCaption(button);
 		
 		dialog.scrollTop = 0;
 
