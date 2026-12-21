@@ -1,0 +1,193 @@
+---
+---
+<dialog id="artwork-dialog" aria-labelledby="preview-title">
+	<button id="close-dialog" aria-label="閉じる">
+		×
+	</button>
+
+	<img id="preview-image" alt="" />
+	<p id="preview-error" role="status" hidden>
+		画像を読み込めませんでした．
+	</p>
+
+	<div class="preview-info">
+		<div class="preview-heading">
+			<h3 id="preview-title"></h3>
+			<time id="preview-date"></time>
+		</div>
+
+		<p id="preview-description"></p>
+		<a id="preview-pixiv">pixiv↗︎</a>
+	</div>
+</dialog>
+
+<style>
+	dialog {
+		border: none;
+		background: transparent;
+		color: var(--color-light);
+		max-width: 94vw;
+		max-height: 94dvh;
+		padding: 0;
+		overflow-y: auto;
+	}
+
+	dialog::backdrop {
+		background-color: rgb(10 15 11 / 98%);
+	}
+
+	#preview-image {
+		display: block;
+		width: auto;
+		height: auto;
+		max-width: 90vw;
+		max-height: 74dvh;
+		object-fit: contain;
+		margin: 0 auto;
+	}
+	
+	.preview-info {
+		position: relative;
+		margin-top: 20px;
+		padding-bottom: 12px;
+		width: 0;
+		min-width: 100%;
+	}
+
+	.preview-heading {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 8px 20px;
+		padding-right: 72px;
+	}
+
+	#preview-title {
+		margin: 0;
+		font-size: 18px;
+		font-weight: 400;
+		letter-spacing: 0.1em;
+	}
+
+	#preview-date {
+		font-family: var(--font-display);
+		font-size: 15px;
+		font-style: italic;
+		opacity: 0.65;
+	}
+
+	#preview-description {
+		margin: 12px 0 0;
+		font-size: 14px;
+		line-height: 2;
+		letter-spacing: 0.06em;
+		opacity: 0.85;
+		white-space: pre-line;
+		overflow-wrap: anywhere;
+	}
+
+	#preview-pixiv {
+		position: absolute;
+		top: 0;
+		right: 0;
+		color: inherit;
+		font-family: var(--font-display);
+		font-size: 16px;
+		font-style: italic;
+		text-decoration: none;
+		opacity: 0.7;
+		transition: opacity 0.2s ease;
+	}
+
+	#preview-pixiv:hover {
+		opacity: 1;
+	}
+
+	#close-dialog {
+		position: fixed;
+		top: 16px;
+		right: 24px;
+		width: 48px;
+		height: 48px;
+		padding: 0;
+		border: none;
+		background: transparent;
+		color: inherit;
+		font-size: 32px;
+		font-weight: 300;
+		cursor: pointer;
+		opacity: 0.75;
+		transition: opacity 0.2s ease;
+	}
+
+	#close-dialog:hover {
+		opacity: 1;
+	}
+	
+	#preview-description :global(a) {
+		color: inherit;
+		text-decoration-color: var(--color-accent);
+		text-underline-offset: 4px;
+		transition: opacity 0.2s ease;
+	}
+
+	#preview-description :global(a:hover) {
+		opacity: 0.6;
+	}
+
+	#preview-image[hidden] {
+		display: none;
+	}
+
+	#preview-error {
+		padding: 48px 24px;
+		text-align: center;
+		color: var(--color-light);
+		opacity: 0.8;
+	}
+
+	@media (max-width: 600px) {
+		#preview-image {
+			max-width: 94vw;
+			max-height: 68dvh;
+		}
+
+		.preview-info {
+			margin-top: 16px;
+			padding-inline: 8px;
+		}
+
+		#preview-title {
+			font-size: 16px;
+		}
+		
+		#preview-date {
+			font-size: 13px;
+		}
+
+		#preview-description {
+			font-size: 13px;
+		}
+
+		#close-dialog {
+			top: 8px;
+			right: 8px;
+		}
+	}
+
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+
+		to {
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		dialog[open]::backdrop {
+			animation: fade-in 0.35s ease-out;
+		}
+	}
+</style>
