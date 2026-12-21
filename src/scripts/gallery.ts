@@ -1,251 +1,265 @@
 import { getSiteName } from "../lib/url";
 
-const dialog = document.querySelector<HTMLDialogElement>("#artwork-dialog");
-const preview = document.querySelector<HTMLImageElement>("#preview-image");
-const closeButton = document.querySelector<HTMLButtonElement>("#close-dialog");
+const IMAGE_FADE_MS = 400;
+const CAPTION_FADE_MS = 600;
+const CAPTION_DELAY_MS = 1000;
+const SWIPE_THRESHOLD_PX = 50;
+
+function getElement<T extends HTMLElement>(selector: string): T {
+	const element = document.querySelector<T>(selector);
+
+	if (!element) {
+		throw new Error(`Element not found: ${selector}`);
+	}
+
+	return element;
+}
+
+const dialog = getElement<HTMLDialogElement>("#artwork-dialog");
+const preview = getElement<HTMLImageElement>("#preview-image");
+const closeButton = getElement<HTMLButtonElement>("#close-dialog");
 const buttons = document.querySelectorAll<HTMLButtonElement>(".artwork-button");
-const previewTitle = document.querySelector<HTMLHeadingElement>("#preview-title");
-const previewDate = document.querySelector<HTMLTimeElement>("#preview-date");
-const previewDescription  = document.querySelector<HTMLParagraphElement>("#preview-description");
-const previewPixiv = document.querySelector<HTMLAnchorElement>("#preview-pixiv");
-const previewInfo = document.querySelector<HTMLDivElement>(".preview-info");
-const previewError = document.querySelector<HTMLParagraphElement>("#preview-error");
+const previewTitle = getElement<HTMLHeadingElement>("#preview-title");
+const previewDate = getElement<HTMLTimeElement>("#preview-date");
+const previewDescription  = getElement<HTMLParagraphElement>("#preview-description");
+const previewPixiv = getElement<HTMLAnchorElement>("#preview-pixiv");
+const previewInfo = getElement<HTMLDivElement>(".preview-info");
+const previewError = getElement<HTMLParagraphElement>("#preview-error");
 
-if (
-	dialog && 
-	preview && 
-	closeButton &&
-	previewTitle &&
-	previewDate &&
-	previewDescription &&
-	previewPixiv &&
-	previewInfo &&
-	previewError
-) {
-	let currentIndex = 0;
-	let loadId = 0;
+const preloadImage = async (src: string): Promise<boolean> => {
+	const image = new Image();
+	image.src = src;
 
-	const renderDescription = (description: string): void => {
-		const urlPattern = /(https?:\/\/[^\s]+)/g;
-		const parts = description.split(urlPattern);
-					
-		previewDescription.replaceChildren();
-		previewDescription.hidden = !description;
+	try {
+		await image.decode();
+		return true;
+	} catch {
+		return false;
+	}
+};
 
-		parts.forEach(part => {
-			if (part.startsWith("https://") || part.startsWith("http://")) {
-				const link = document.createElement("a");
+let currentIndex = 0;
+let loadId = 0;
 
-				link.href = part;
-				link.textContent = `${getSiteName(part)}↗︎`;
-				link.target = "_blank";
-				link.rel = "noopener noreferrer";
+const renderDescription = (description: string): void => {
+	const urlPattern = /(https?:\/\/[^\s]+)/g;
+	const parts = description.split(urlPattern);
+				
+	previewDescription.replaceChildren();
+	previewDescription.hidden = !description;
 
-				previewDescription.append(link);
-			} else {
-				previewDescription.append(part);
-			}
-		});
-	};
+	parts.forEach(part => {
+		if (part.startsWith("https://") || part.startsWith("http://")) {
+			const link = document.createElement("a");
 
-	const updateCaption = (button: HTMLButtonElement): void => {
-		previewTitle.textContent = button.dataset.title ?? "";
+			link.href = part;
+			link.textContent = `${getSiteName(part)}↗︎`;
+			link.target = "_blank";
+			link.rel = "noopener noreferrer";
 
-		const date = button.dataset.date ?? "";
-
-		previewDate.dateTime = date;
-		previewDate.textContent = date.replace("-", ".");
-
-		renderDescription(button.dataset.description ?? "");
-
-		const pixivUrl = button.dataset.pixivUrl ?? "";
-
-		previewPixiv.href = pixivUrl;
-		previewPixiv.hidden = !pixivUrl;
-	};
-
-	const showArtwork = async (index: number): Promise<void> => {
-		const button = buttons[index];
-
-		if (!button) return;
-
-		const image = button.querySelector("img");
-
-		if (!image) return;
-
-		currentIndex = index;
-
-		const id = ++loadId;
-
-		preview.getAnimations().forEach(animation => {
-			animation.cancel();
-		});
-
-		previewInfo.getAnimations().forEach(animation => {
-			animation.cancel();
-		});
-
-		preview.style.visibility = "hidden";
-		previewInfo.style.visibility = "hidden";
-
-		preview.hidden = false;
-		previewError.hidden = true;
-
-		const thumbnailSrc = image.currentSrc || image.src;
-		const fullSrc = button.dataset.fullSrc ?? image.src;
-
-		const fullImage = new Image();
-		fullImage.src = fullSrc;
-
-		const fullReady = fullImage.decode().then(
-			() => true,
-			() => false
-		);
-
-		preview.src = thumbnailSrc;
-		preview.alt = image.alt;
-		
-		updateCaption(button);
-		
-		dialog.scrollTop = 0;
-
-		try {
-			await preview.decode();
-		} catch {
-			if (id !== loadId) return;
-
-			const loaded = await fullReady;
-
-			if (id !== loadId) return;
-			if (!loaded) {
-				preview.hidden = true;
-				previewError.hidden = false;
-				previewInfo.style.visibility = "visible";
-				return;
-			}
-
-			preview.src = fullSrc;
+			previewDescription.append(link);
+		} else {
+			previewDescription.append(part);
 		}
+	});
+};
 
+const updateCaption = (button: HTMLButtonElement): void => {
+	previewTitle.textContent = button.dataset.title ?? "";
+
+	const date = button.dataset.date ?? "";
+
+	previewDate.dateTime = date;
+	previewDate.textContent = date.replace("-", ".");
+
+	renderDescription(button.dataset.description ?? "");
+
+	const pixivUrl = button.dataset.pixivUrl ?? "";
+
+	previewPixiv.href = pixivUrl;
+	previewPixiv.hidden = !pixivUrl;
+};
+
+const resetPreview = (): void => {
+	for (const element of [preview, previewInfo]) {
+		element.getAnimations().forEach(animation => {
+			animation.cancel();
+		});
+
+		element.style.visibility = "hidden";
+	}
+
+	preview.hidden = false;
+	previewError.hidden = true;
+};
+
+const playAnimation = (): void => {
+	const motion = window.matchMedia(
+		"(prefers-reduced-motion: no-preference)"
+	);
+
+	if (!motion.matches) return;
+
+	preview.animate(
+		[
+			{ opacity: 0 },
+			{ opacity: 1 }
+		],
+		{
+			duration: IMAGE_FADE_MS,
+			easing: "ease-out"
+		}
+	);
+	
+	previewInfo.animate(
+		[
+			{ opacity: 0 },
+			{ opacity: 1 }
+		],
+		{
+			duration: CAPTION_FADE_MS,
+			delay: CAPTION_DELAY_MS,
+			easing: "ease-out",
+			fill: "backwards"
+		}
+	);
+};
+
+const showArtwork = async (index: number): Promise<void> => {
+	const button = buttons[index];
+
+	if (!button) return;
+
+	const image = button.querySelector("img");
+
+	if (!image) return;
+
+	currentIndex = index;
+
+	const id = ++loadId;
+
+	resetPreview();
+
+	const thumbnailSrc = image.currentSrc || image.src;
+	const fullSrc = button.dataset.fullSrc ?? image.src;
+
+	const fullReady = preloadImage(fullSrc);
+
+	preview.src = thumbnailSrc;
+	preview.alt = image.alt;
+	
+	updateCaption(button);
+	
+	dialog.scrollTop = 0;
+
+	try {
+		await preview.decode();
+	} catch {
 		if (id !== loadId) return;
 
-		preview.style.visibility = "visible";
-		previewInfo.style.visibility = "visible";
+		const loaded = await fullReady;
 
-		const motion = window.matchMedia(
-			"(prefers-reduced-motion: no-preference)"
-		);
-
-		if (motion.matches) {
-			preview.animate(
-				[
-					{ opacity: 0 },
-					{ opacity: 1 }
-				],
-				{
-					duration: 400,
-					easing: "ease-out"
-				}
-			);
-			
-			previewInfo.animate(
-				[
-					{ opacity: 0 },
-					{ opacity: 1 }
-				],
-				{
-					duration: 600,
-					delay: 1000,
-					easing: "ease-out",
-					fill: "backwards"
-				}
-			);
+		if (id !== loadId) return;
+		if (!loaded) {
+			preview.hidden = true;
+			previewError.hidden = false;
+			previewInfo.style.visibility = "visible";
+			return;
 		}
 
-		if (await fullReady) {
-			if (id !== loadId) return;
+		preview.src = fullSrc;
+	}
 
-			preview.src = fullSrc;
-		}
-	};
+	if (id !== loadId) return;
 
-	const moveArtwork = (direction: 1 | -1): void => {
-		const n = buttons.length;
-		showArtwork((currentIndex + direction + n) % n);
-	};
+	preview.style.visibility = "visible";
+	previewInfo.style.visibility = "visible";
 
-	buttons.forEach((button, index) => {
-		button.addEventListener("click", () => {
-			showArtwork(index);
-			dialog.showModal();
-		});
+	playAnimation();
+
+	if (await fullReady) {
+		if (id !== loadId) return;
+
+		preview.src = fullSrc;
+	}
+};
+
+const moveArtwork = (direction: 1 | -1): void => {
+	const n = buttons.length;
+	showArtwork((currentIndex + direction + n) % n);
+};
+
+buttons.forEach((button, index) => {
+	button.addEventListener("click", () => {
+		showArtwork(index);
+		dialog.showModal();
 	});
+});
 
-	closeButton.addEventListener("click", () => {
+closeButton.addEventListener("click", () => {
+	dialog.close();
+});
+
+dialog.addEventListener("click", event => {
+	if ( event.target === dialog ) {
 		dialog.close();
-	});
+	}
+});
 
-	dialog.addEventListener("click", event => {
-		if ( event.target === dialog ) {
-			dialog.close();
-		}
-	});
+dialog.addEventListener("keydown", event => {
+	if (event.ctrlKey || event.metaKey || event.altKey) return;
 
-	dialog.addEventListener("keydown", event => {
-		if (event.ctrlKey || event.metaKey || event.altKey) return;
+	if (event.key === "ArrowRight" || event.key === "l") {
+		event.preventDefault();
+		moveArtwork(1);
+	}
 
-		if (event.key === "ArrowRight" || event.key === "l") {
-			event.preventDefault();
-			moveArtwork(1);
-		}
+	if (event.key === "ArrowLeft" || event.key === "h") {
+		event.preventDefault();
+		moveArtwork(-1);
+	}
+});
 
-		if (event.key === "ArrowLeft" || event.key === "h") {
-			event.preventDefault();
-			moveArtwork(-1);
-		}
-	});
+let startX = 0;
+let startY = 0;
+let isSwiping = false;
 
-	let startX = 0;
-	let startY = 0;
-	let isSwiping = false;
+preview.addEventListener("touchstart", event => {
+	isSwiping = event.touches.length === 1;
 
-	preview.addEventListener("touchstart", event => {
-		isSwiping = event.touches.length === 1;
+	if (!isSwiping) return;
 
-		if (!isSwiping) return;
+	const touch = event.touches[0];
 
-		const touch = event.touches[0];
+	startX = touch.clientX;
+	startY = touch.clientY;
+});
 
-		startX = touch.clientX;
-		startY = touch.clientY;
-	});
+preview.addEventListener("touchend", event => {
+	if (!isSwiping) return;
+
+	isSwiping = false;
+
+	const touch = event.changedTouches[0];
+
+	const dx = touch.clientX - startX;
+	const dy = touch.clientY - startY;
+
+	if (Math.abs(dx) < SWIPE_THRESHOLD_PX) return;
+	if (Math.abs(dx) < Math.abs(dy)) return;
 	
-	preview.addEventListener("touchend", event => {
-		if (!isSwiping) return;
+	moveArtwork(dx < 0 ? 1 : -1);
+});
 
-		isSwiping = false;
+preview.addEventListener("touchcancel", () => {
+	isSwiping = false;
+});
 
-		const touch = event.changedTouches[0];
+dialog.addEventListener("close", () => {
+	if (dialog.open) return;
 
-		const dx = touch.clientX - startX;
-		const dy = touch.clientY - startY;
+	loadId++;
 
-		if (Math.abs(dx) < 50) return;
-		if (Math.abs(dx) < Math.abs(dy)) return;
-		
-		moveArtwork(dx < 0 ? 1 : -1);
-	});
-
-	preview.addEventListener("touchcancel", () => {
-		isSwiping = false;
-	});
-
-	dialog.addEventListener("close", () => {
-		if (dialog.open) return;
-
-		loadId++;
-
-		preview.style.visibility = "hidden";
-		previewInfo.style.visibility = "hidden";
-	});
-}
+	preview.style.visibility = "hidden";
+	previewInfo.style.visibility = "hidden";
+});
