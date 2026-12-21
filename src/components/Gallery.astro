@@ -50,6 +50,9 @@ import SectionTitle from "./SectionTitle.astro";
 		</button>
 
 		<img id="preview-image" alt="" />
+		<p id="preview-error" role="status" hidden>
+			画像を読み込めませんでした．
+		</p>
 
 		<div class="preview-info">
 			<div class="preview-heading">
@@ -274,6 +277,17 @@ import SectionTitle from "./SectionTitle.astro";
 		opacity: 0.6;
 	}
 
+	#preview-image[hidden] {
+		display: none;
+	}
+
+	#preview-error {
+		padding: 48px 24px;
+		text-align: center;
+		color: var(--color-light);
+		opacity: 0.8;
+	}
+
 	@media (max-width: 600px) {
 		#preview-image {
 			max-width: 94vw;
@@ -302,9 +316,27 @@ import SectionTitle from "./SectionTitle.astro";
 			right: 8px;
 		}
 	}
+
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+
+		to {
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		dialog[open]::backdrop {
+			animation: fade-in 0.35s ease-out;
+		}
+	}
 </style>
 
 <script>
+	import { getSiteName } from "../lib/url";
+
 	const dialog = document.querySelector<HTMLDialogElement>("#artwork-dialog");
 	const preview = document.querySelector<HTMLImageElement>("#preview-image");
 	const closeButton = document.querySelector<HTMLButtonElement>("#close-dialog");
@@ -313,6 +345,8 @@ import SectionTitle from "./SectionTitle.astro";
 	const previewDate = document.querySelector<HTMLTimeElement>("#preview-date");
 	const previewDescription  = document.querySelector<HTMLParagraphElement>("#preview-description");
 	const previewPixiv = document.querySelector<HTMLAnchorElement>("#preview-pixiv");
+	const previewInfo = document.querySelector<HTMLDivElement>(".preview-info");
+	const previewError = document.querySelector<HTMLParagraphElement>("#preview-error");
 	
 	if (
 		dialog && 
@@ -321,11 +355,14 @@ import SectionTitle from "./SectionTitle.astro";
 		previewTitle &&
 		previewDate &&
 		previewDescription &&
-		previewPixiv
+		previewPixiv &&
+		previewInfo &&
+		previewError
 	) {
 		let currentIndex = 0;
+		let loadId = 0;
 
-		const showArtwork = (index: number): void => {
+		const showArtwork = async (index: number): Promise<void> => {
 			const button = buttons[index];
 
 			if (!button) return;
@@ -335,7 +372,35 @@ import SectionTitle from "./SectionTitle.astro";
 			if (!image) return;
 
 			currentIndex = index;
-			preview.src = button.dataset.fullSrc ?? image.src;
+
+			const id = ++loadId;
+
+			preview.getAnimations().forEach(animation => {
+				animation.cancel();
+			});
+
+			previewInfo.getAnimations().forEach(animation => {
+				animation.cancel();
+			});
+
+			preview.style.visibility = "hidden";
+			previewInfo.style.visibility = "hidden";
+
+			preview.hidden = false;
+			previewError.hidden = true;
+
+			const thumbnailSrc = image.currentSrc || image.src;
+			const fullSrc = button.dataset.fullSrc ?? image.src;
+
+			const fullImage = new Image();
+			fullImage.src = fullSrc;
+
+			const fullReady = fullImage.decode().then(
+				() => true,
+				() => false
+			);
+
+			preview.src = thumbnailSrc;
 			preview.alt = image.alt;
 
 			previewTitle.textContent = button.dataset.title ?? "";
@@ -358,7 +423,7 @@ import SectionTitle from "./SectionTitle.astro";
 					const link = document.createElement("a");
 
 					link.href = part;
-					link.textContent = part;
+					link.textContent = `${getSiteName(part)}↗︎`;
 					link.target = "_blank";
 					link.rel = "noopener noreferrer";
 
@@ -374,6 +439,65 @@ import SectionTitle from "./SectionTitle.astro";
 			previewPixiv.hidden = !pixivUrl;
 			
 			dialog.scrollTop = 0;
+
+			try {
+				await preview.decode();
+			} catch {
+				if (id !== loadId) return;
+
+				const loaded = await fullReady;
+
+				if (id !== loadId) return;
+				if (!loaded) {
+					preview.hidden = true;
+					previewError.hidden = false;
+					previewInfo.style.visibility = "visible";
+					return;
+				}
+
+				preview.src = fullSrc;
+			}
+
+			if (id !== loadId) return;
+
+			preview.style.visibility = "visible";
+			previewInfo.style.visibility = "visible";
+
+			const motion = window.matchMedia(
+				"(prefers-reduced-motion: no-preference)"
+			);
+
+			if (motion.matches) {
+				preview.animate(
+					[
+						{ opacity: 0 },
+						{ opacity: 1 }
+					],
+					{
+						duration: 400,
+						easing: "ease-out"
+					}
+				);
+				
+				previewInfo.animate(
+					[
+						{ opacity: 0 },
+						{ opacity: 1 }
+					],
+					{
+						duration: 600,
+						delay: 1000,
+						easing: "ease-out",
+						fill: "backwards"
+					}
+				);
+			}
+
+			if (await fullReady) {
+				if (id !== loadId) return;
+
+				preview.src = fullSrc;
+			}
 		};
 
 		const moveArtwork = (direction: 1 | -1): void => {
@@ -445,6 +569,15 @@ import SectionTitle from "./SectionTitle.astro";
 
 		preview.addEventListener("touchcancel", () => {
 			isSwiping = false;
+		});
+
+		dialog.addEventListener("close", () => {
+			if (dialog.open) return;
+
+			loadId++;
+
+			preview.style.visibility = "hidden";
+			previewInfo.style.visibility = "hidden";
 		});
 	}
 </script>

@@ -68,7 +68,7 @@ export const artworks: Artwork[]= [
 		src: hi,
 		alt: "バッグについている犬のぬいぐるみ",
 		date: "2023-07",
-		description: "早稲田大学絵画会7月展「可愛すぎ展」に展示したものになります",
+		description: "早稲田大学 絵画会7月展「可愛すぎ展」",
 		pixivUrl: "https://www.pixiv.net/artworks/111809919"
 	},
 	{
