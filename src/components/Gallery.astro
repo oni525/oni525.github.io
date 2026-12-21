@@ -1,38 +1,65 @@
 ---
 import { artworks } from "../data/artworks";
 import { Image } from "astro:assets";
+import SectionTitle from "./SectionTitle.astro";
 ---
 <section id="gallery">
-	<h2>Gallery</h2>
-
-	{artworks.map(artwork => (
-		<figure>
-			<button
-				class="artwork-button"
-				aria-label={`拡大表示:${artwork.title}`}
-				data-full-src={artwork.src.src}
+	<SectionTitle>Gallery</SectionTitle>
+	<div class="gallery-list">
+		{artworks.map(artwork => (
+			<figure
+				class:list={{
+					portrait: artwork.src.height > artwork.src.width
+				}}
 			>
-				<Image
-					class="artwork"
-					src={artwork.src}
-					alt={artwork.alt}
-					width={Math.min(1000, artwork.src.width)}
-					widths={[400, 800, 1200, 1600, 2000]}
-					sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1330px) calc(80vw - 64px), 1000px"
-					format="webp"
-					quality={90}
-					loading="lazy"
-				/>
-			</button>
-			<figcaption>{artwork.title}</figcaption>
-			{artwork.pixivUrl && (
-				<a href={artwork.pixivUrl}> View on pixiv</a>
-			)}
-		</figure>
-	))}
-	<dialog id="artwork-dialog">
-		<button id="close-dialog">閉じる</button>
+				<button
+					class="artwork-button"
+					aria-label={`拡大表示:${artwork.title}`}
+					data-full-src={artwork.src.src}
+					data-title={artwork.title}
+					data-date={artwork.date}
+					data-description={artwork.description ?? ""}
+					data-pixiv-url={artwork.pixivUrl}
+				>
+					<Image
+						class="artwork"
+						src={artwork.src}
+						alt={artwork.alt}
+						width={Math.min(1000, artwork.src.width)}
+						widths={[400, 800, 1200, 1600, 2000]}
+						sizes="(max-width: 600px) calc(94vw - 30.08px), (max-width: 1160px) calc(85vw - 68px), 918px"
+						format="webp"
+						quality={90}
+						loading="lazy"
+					/>
+				</button>
+				<figcaption>
+					<span>{artwork.title}</span>
+					{artwork.pixivUrl && (
+						<a href={artwork.pixivUrl}>
+							pixiv↗
+						</a>
+					)}
+				</figcaption>
+			</figure>
+		))}
+	</div>
+	<dialog id="artwork-dialog" aria-labelledby="preview-title">
+		<button id="close-dialog" aria-label="閉じる">
+			×
+		</button>
+
 		<img id="preview-image" alt="" />
+
+		<div class="preview-info">
+			<div class="preview-heading">
+				<h3 id="preview-title"></h3>
+				<time id="preview-date"></time>
+			</div>
+
+			<p id="preview-description"></p>
+			<a id="preview-pixiv">pixiv↗︎</a>
+		</div>
 	</dialog>
 </section>
 
@@ -52,50 +79,176 @@ import { Image } from "astro:assets";
 		padding-top: 280px;
 	}
 
+	.gallery-list {
+		max-width: 1080px;
+		margin: 0 auto;
+	}
+
 	figure {
-		width: 80%;
-		max-width: 1000px;
-		margin: 40px auto;
+		width: 85%;
+		margin: 0;
+	}
+
+	figure:nth-of-type(even) {
+		margin-left:auto;
 	}
 	
+	figure + figure {
+		margin-top: clamp(64px, 10vw, 160px);
+	}
+	
+	figure.portrait {
+		width: 55%;
+	}
+
 	.artwork {
 		display: block;
 		width: 100%;
 		height: auto;
 	}
 
+	figcaption {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		margin-top: 16px;
+		padding-bottom: 12px;
+		border-bottom: 1px solid rgb(65 71 36 / 20%);
+		letter-spacing: 0.08em;
+	}
+
+	figcaption a {
+		color: inherit;
+		font-family: var(--font-display);
+		font-style: italic;
+		text-decoration: none;
+		transition: opacity 0.2s ease;
+	}
+
+	figcaption a:hover {
+		opacity: 0.6;
+	}
+
 	@media (max-width: 600px) {
 		figure {
-			width: 100%;
-			margin: 24px auto;
+			width: 94%;
 		}
+
+		figure.portrait {
+			width: 85%;
+		}
+
 		#gallery {
 			padding-left: 16px;
 			padding-right: 16px;
+		}
+
+		figcaption {
+			font-size: 14px;
 		}
 	}
 
 	dialog {
 		border: none;
 		background: transparent;
-		color: white;
-		max-width: 95vw;
-		max-height: 95dvh;
-		padding: 12px;
+		color: var(--color-light);
+		max-width: 94vw;
+		max-height: 94dvh;
+		padding: 0;
+		overflow-y: auto;
+	}
+
+	dialog::backdrop {
+		background-color: rgb(10 15 11 / 98%);
 	}
 
 	#preview-image {
 		display: block;
-		max-width: 85vw;
-		max-height: 80dvh;
 		width: auto;
 		height: auto;
+		max-width: 90vw;
+		max-height: 74dvh;
+		object-fit: contain;
+		margin: 0 auto;
+	}
+	
+	.preview-info {
+		position: relative;
+		margin-top: 20px;
+		padding-bottom: 12px;
+		width: 0;
+		min-width: 100%;
 	}
 
-	dialog::backdrop {
-		background-color: rgb(0 0 0 / 90%);
+	.preview-heading {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 8px 20px;
+		padding-right: 72px;
 	}
 
+	#preview-title {
+		margin: 0;
+		font-size: 18px;
+		font-weight: 400;
+		letter-spacing: 0.1em;
+	}
+
+	#preview-date {
+		font-family: var(--font-display);
+		font-size: 15px;
+		font-style: italic;
+		opacity: 0.65;
+	}
+
+	#preview-description {
+		margin: 12px 0 0;
+		font-size: 14px;
+		line-height: 2;
+		letter-spacing: 0.06em;
+		opacity: 0.85;
+		white-space: pre-line;
+		overflow-wrap: anywhere;
+	}
+
+	#preview-pixiv {
+		position: absolute;
+		top: 0;
+		right: 0;
+		color: inherit;
+		font-family: var(--font-display);
+		font-size: 16px;
+		font-style: italic;
+		text-decoration: none;
+		opacity: 0.7;
+		transition: opacity 0.2s ease;
+	}
+
+	#preview-pixiv:hover {
+		opacity: 1;
+	}
+
+	#close-dialog {
+		position: fixed;
+		top: 16px;
+		right: 24px;
+		width: 48px;
+		height: 48px;
+		padding: 0;
+		border: none;
+		background: transparent;
+		color: inherit;
+		font-size: 32px;
+		font-weight: 300;
+		cursor: pointer;
+		opacity: 0.75;
+		transition: opacity 0.2s ease;
+	}
+
+	#close-dialog:hover {
+		opacity: 1;
+	}
 	.artwork-button {
 		display: block;
 		width: 100%;
@@ -106,8 +259,48 @@ import { Image } from "astro:assets";
 	}
 
 	.artwork-button:focus-visible {
-		outline: 2px solid #35412C;
+		outline: 2px solid var(--color-ink);
 		outline-offset: 6px;
+	}
+	
+	#preview-description :global(a) {
+		color: inherit;
+		text-decoration-color: var(--color-accent);
+		text-underline-offset: 4px;
+		transition: opacity 0.2s ease;
+	}
+
+	#preview-description :global(a:hover) {
+		opacity: 0.6;
+	}
+
+	@media (max-width: 600px) {
+		#preview-image {
+			max-width: 94vw;
+			max-height: 68dvh;
+		}
+
+		.preview-info {
+			margin-top: 16px;
+			padding-inline: 8px;
+		}
+
+		#preview-title {
+			font-size: 16px;
+		}
+		
+		#preview-date {
+			font-size: 13px;
+		}
+
+		#preview-description {
+			font-size: 13px;
+		}
+
+		#close-dialog {
+			top: 8px;
+			right: 8px;
+		}
 	}
 </style>
 
@@ -116,21 +309,142 @@ import { Image } from "astro:assets";
 	const preview = document.querySelector<HTMLImageElement>("#preview-image");
 	const closeButton = document.querySelector<HTMLButtonElement>("#close-dialog");
 	const buttons = document.querySelectorAll<HTMLButtonElement>(".artwork-button");
+	const previewTitle = document.querySelector<HTMLHeadingElement>("#preview-title");
+	const previewDate = document.querySelector<HTMLTimeElement>("#preview-date");
+	const previewDescription  = document.querySelector<HTMLParagraphElement>("#preview-description");
+	const previewPixiv = document.querySelector<HTMLAnchorElement>("#preview-pixiv");
 	
-	if (dialog && preview && closeButton) {
-		buttons.forEach(button => {
+	if (
+		dialog && 
+		preview && 
+		closeButton &&
+		previewTitle &&
+		previewDate &&
+		previewDescription &&
+		previewPixiv
+	) {
+		let currentIndex = 0;
+
+		const showArtwork = (index: number): void => {
+			const button = buttons[index];
+
+			if (!button) return;
+
 			const image = button.querySelector("img");
-			
+
 			if (!image) return;
 
+			currentIndex = index;
+			preview.src = button.dataset.fullSrc ?? image.src;
+			preview.alt = image.alt;
+
+			previewTitle.textContent = button.dataset.title ?? "";
+
+			const date = button.dataset.date ?? "";
+
+			previewDate.dateTime = date;
+			previewDate.textContent = date.replace("-", ".");
+
+			const description = button.dataset.description ?? "";
+
+			const urlPattern = /(https?:\/\/[^\s]+)/g;
+			const parts = description.split(urlPattern);
+						
+			previewDescription.replaceChildren();
+			previewDescription.hidden = !description;
+
+			parts.forEach(part => {
+				if (part.startsWith("https://") || part.startsWith("http://")) {
+					const link = document.createElement("a");
+
+					link.href = part;
+					link.textContent = part;
+					link.target = "_blank";
+					link.rel = "noopener noreferrer";
+
+					previewDescription.append(link);
+				} else {
+					previewDescription.append(part);
+				}
+			});
+
+			const pixivUrl = button.dataset.pixivUrl ?? "";
+
+			previewPixiv.href = pixivUrl;
+			previewPixiv.hidden = !pixivUrl;
+			
+			dialog.scrollTop = 0;
+		};
+
+		const moveArtwork = (direction: 1 | -1): void => {
+			const n = buttons.length;
+			showArtwork((currentIndex + direction + n) % n);
+		};
+
+		buttons.forEach((button, index) => {
 			button.addEventListener("click", () => {
-				preview.src = button.dataset.fullSrc ?? image.src;
-				preview.alt = image.alt;
+				showArtwork(index);
 				dialog.showModal();
 			});
 		});
+
 		closeButton.addEventListener("click", () => {
 			dialog.close();
-		})
+		});
+
+		dialog.addEventListener("click", event => {
+			if ( event.target === dialog ) {
+				dialog.close();
+			}
+		});
+
+		dialog.addEventListener("keydown", event => {
+			if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+			if (event.key === "ArrowRight" || event.key === "l") {
+				event.preventDefault();
+				moveArtwork(1);
+			}
+
+			if (event.key === "ArrowLeft" || event.key === "h") {
+				event.preventDefault();
+				moveArtwork(-1);
+			}
+		});
+
+		let startX = 0;
+		let startY = 0;
+		let isSwiping = false;
+
+		preview.addEventListener("touchstart", event => {
+			isSwiping = event.touches.length === 1;
+
+			if (!isSwiping) return;
+
+			const touch = event.touches[0];
+
+			startX = touch.clientX;
+			startY = touch.clientY;
+		});
+		
+		preview.addEventListener("touchend", event => {
+			if (!isSwiping) return;
+
+			isSwiping = false;
+
+			const touch = event.changedTouches[0];
+
+			const dx = touch.clientX - startX;
+			const dy = touch.clientY - startY;
+
+			if (Math.abs(dx) < 50) return;
+			if (Math.abs(dx) < Math.abs(dy)) return;
+			
+			moveArtwork(dx < 0 ? 1 : -1);
+		});
+
+		preview.addEventListener("touchcancel", () => {
+			isSwiping = false;
+		});
 	}
 </script>

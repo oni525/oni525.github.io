@@ -1,4 +1,5 @@
 ---
+import SectionTitle from "./SectionTitle.astro";
 import Rating from "./Rating.astro";
 import { getAtCoderColor } from "../lib/atcoder";
 import { getCodeforcesColor } from "../lib/codeforces";
@@ -8,7 +9,7 @@ const atcoderRating = ratings.atcoder;
 const codeforcesRating = ratings.codeforces;
 ---
 <section id="competitiveprogramming">
-	<h2>Competitive Programming</h2>
+	<SectionTitle>Competitive Programming</SectionTitle>
 	<div class="ratings">
 		<Rating	
 			name="AtCoder"
@@ -27,21 +28,26 @@ const codeforcesRating = ratings.codeforces;
 
 <style>
 	#competitiveprogramming {
-		background-color: #20291E;
+		background-color: var(--color-dark);
 		padding: 40px;
-		color: white;
+		color: var(--color-light);
 	}
 	
 	.ratings {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 48px;
+		gap: 32px;
+		max-width: 800px;
+		margin: 0 auto;
 	}
 
 	@media (max-width: 600px) {
+		#competitiveprogramming {
+			padding: 48px 16px;
+		}
+
 		.ratings {
-			grid-template-columns: 1fr;
-			gap: 32px;
+			gap: 16px;
 		}
 	}
 </style>

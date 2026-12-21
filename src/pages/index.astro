@@ -33,14 +33,33 @@ const siteName: string = "kuratsuji";
 </html>
 
 <style is:global>
+	:root {
+		--color-paper: #fffae9;
+		--color-ink: #414724;
+		--color-dark: #273820;
+		--color-accent: #d39a2a;
+		--color-light: #fffbed;
+
+		--font-display: Georgia, "Times New Roman", serif;
+		--font-body: "Helvetica Neue", Arial, sans-serif;
+	
 	* {
 		box-sizing: border-box;
 	}
 
 	body {
 		margin: 0;
-		color: #35412C;
+		color: var(--color-ink);
+		font-family: var(--font-body);
 	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+
+}
 </style>
 
 <style>
@@ -52,5 +71,4 @@ const siteName: string = "kuratsuji";
 	.ending {
 		height: 100dvh;
 	}
-
 </style>
