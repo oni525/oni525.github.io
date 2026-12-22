@@ -1,0 +1,116 @@
+---
+import SectionTitle from "./SectionTitle.astro";
+import { Image } from "astro:assets";
+import vimda from "../assets/images/vimda.png";
+---
+
+<section id="projects">
+	<SectionTitle>Projects</SectionTitle>
+
+	<article class="project">
+		<a class="project-thumbnail" href="https://oni525.github.io/vimda/" target="_blank" rel="noopener noreferrer">
+			<Image 
+				class="vimda-key"
+				src={ vimda }
+				alt="vim打のキービジュアル"
+				format="webp"
+				width={Math.min(1200, vimda.width)}
+				quality={90}
+			/>
+		</a>
+		
+		<div class="project-info">
+			<h3>Vim打</h3>
+
+			<p>
+				Vimの操作を練習できるブラウザゲーム<br />
+				お題の文章をできるだけ少ない打鍵数で編集します<br />
+				チュートリアルからデイリーチャレンジまで用意しています
+			</p>
+
+			<div class="project-links">
+				<a href="https://oni525.github.io/vimda/" target="_blank" rel="noopener noreferrer">Play ↗︎</a>
+			</div>
+		</div>
+	</article>
+</section>
+
+<style>
+	#projects {
+		background-color: var(--color-paper);
+		padding: clamp(72px, 7vw, 120px) 40px;
+	}
+
+	.project {
+		display: grid;
+		grid-template-columns: 1.2fr 1fr;
+		align-items: center;
+		gap: clamp(32px, 6vw, 96px);
+		max-width: 1080px;
+		margin: 0 auto;
+	}
+	
+	.project-thumbnail {
+		display: block;
+		overflow: hidden;
+	}
+
+	.vimda-key {
+		display: block;
+		width: 100%;
+		height: auto;
+		transition: transform 0.5s ease;
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.project-thumnail:hover .vimda-key {
+			transform: scale(1.035);
+		}
+	}
+
+	.project-info h3 {
+		font-family: var(--font-display);
+		font-size: clamp(32px, 3vw, 48px);
+		font-weight: 400;
+		line-height: 1.2;
+		margin: 0 0 16px;
+	}
+
+	.project-info p {
+		font-size: 15px;
+		line-height: 2;
+		letter-spacing: 0.06em;
+		margin: 0;
+	}
+
+	.project-links {
+		display: flex;
+		gap: 32px;
+		margin-top: 32px;
+	}
+
+	.project-links a {
+		color: inherit;
+		font-family: var(--font-display);
+		font-size: 20px;
+		font-style: italic;
+		text-decoration: none;
+		border-bottom: 1px solid var(--color-accent);
+		padding-bottom: 4px;
+		transition: opacity 0.2s ease;
+	}
+
+	.project-links a:hover {
+		opacity: 0.6;
+	}
+
+	@media (max-width: 600px) {
+		.project {
+			grid-template-colimns: 1fr;
+		}
+
+		#projects {
+			padding-inline: 24px;
+		}
+	}
+</style>

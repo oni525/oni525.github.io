@@ -37,7 +37,7 @@ import ArtworkDialog from "./ArtworkDialog.astro";
 				<figcaption>
 					<span>{artwork.title}</span>
 					{artwork.pixivUrl && (
-						<a href={artwork.pixivUrl}>
+						<a href={artwork.pixivUrl} target="_blank" rel="noopener noreferrer">
 							pixiv↗
 						</a>
 					)}
@@ -52,13 +52,13 @@ import ArtworkDialog from "./ArtworkDialog.astro";
 	#gallery {
 		background: linear-gradient(
 			to bottom,
-			rgb(255 255 240 / 0%)    0px,
-			rgb(255 255 240 / 7%)   40px,
-			rgb(255 255 240 / 26%)  80px,
-			rgb(255 255 240 / 50%) 120px,
-			rgb(255 255 240 / 74%) 160px,
-			rgb(255 255 240 / 93%) 200px,
-			ivory 240px
+			rgb(from var(--color-paper) r g b / 0%)    0px,
+			rgb(from var(--color-paper) r g b / 7%)   40px,
+			rgb(from var(--color-paper) r g b / 26%)  80px,
+			rgb(from var(--color-paper) r g b / 50%) 120px,
+			rgb(from var(--color-paper) r g b / 74%) 160px,
+			rgb(from var(--color-paper) r g b / 93%) 200px,
+			var(--color-paper) 240px
 		);
 		padding: 40px;
 		padding-top: 280px;

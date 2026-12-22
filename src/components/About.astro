@@ -8,20 +8,15 @@ import SectionTitle from "./SectionTitle.astro";
 
 <style>
 	#about {
-	/*	background: linear-gradient(
-			to top,
-			rgb(255 255 240 / 0%),
-			ivory 120px
-		);*/
 		background: linear-gradient(
 			to top,
-			rgb(255 255 240 / 0%)    0px,
-			rgb(255 255 240 / 7%)   40px,
-			rgb(255 255 240 / 26%)  80px,
-			rgb(255 255 240 / 50%) 120px,
-			rgb(255 255 240 / 74%) 160px,
-			rgb(255 255 240 / 93%) 200px,
-			ivory 240px
+			rgb(from var(--color-paper) r g b / 0%)    0px,
+			rgb(from var(--color-paper) r g b / 7%)   40px,
+			rgb(from var(--color-paper) r g b / 26%)  80px,
+			rgb(from var(--color-paper) r g b / 50%) 120px,
+			rgb(from var(--color-paper) r g b / 74%) 160px,
+			rgb(from var(--color-paper) r g b / 93%) 200px,
+			var(--color-paper) 240px
 		);
 		padding: 40px;
 		padding-bottom: 280px;
