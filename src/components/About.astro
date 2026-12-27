@@ -1,9 +1,48 @@
 ---
 import SectionTitle from "./SectionTitle.astro";
+import { socialLinks } from "../data/socialLinks";
 ---
 <section id="about">
 	<SectionTitle>About</SectionTitle>
-	<p>kuratsuji / oni525</p>
+	<div class="profile">
+		<h3>kuratsuji</h3>
+		<p class="alias">oni525 / Kazuki Onitsuka</p>
+
+		<div class="introduction">
+			<p>
+				早稲田大学でバイオインフォマティクスの研究をしています．<br />
+				モノを作るのが生来大好きなので，趣味で競技プログラミングを楽しんだり個人開発をしたり，絵を描いたりして生きています．
+			</p>
+
+			<p>
+				本サイトもWeb開発の勉強を兼ねて制作しています．制作にあたって生成AIを使用していますが，コーディングは私の手で行なっています．<br />
+				自分の手で作ったものには特別，愛着が湧きますからね．
+			</p>
+		</div>
+
+		<dl>
+			<dt>Affiliation</dt>
+			<dd>早稲田大学　先進理工学部　電気・情報生命工学科</dd>
+
+			<dt>Interests</dt>
+			<dd>バイオインフォマティクス・アルゴリズム・風景画</dd>
+
+			<dt>Hobbies</dt>
+			<dd>プログラミング・電子工作・お絵描き</dd>
+		</dl>
+
+		<div class="social-links">
+			{socialLinks.map(link => (
+				<a
+					href={ link.url }
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					{ link.name } ↗︎
+				</a>
+			))}
+		</div>
+	</div>
 </section>
 
 <style>
@@ -20,5 +59,110 @@ import SectionTitle from "./SectionTitle.astro";
 		);
 		padding: 40px;
 		padding-bottom: 280px;
+	}
+	
+	.profile {
+		max-width: 680px;
+		margin: 0 auto;
+	}
+
+	.profile h3 {
+		font-family: var(--font-display);
+		font-size: clamp(36px, 4vw, 58px);
+		font-weight: 400;
+		font-style: italic;
+		letter-spacing: -0.03em;
+		margin: 0;
+	}
+
+	.alias {
+		font-family: var(--font-display);
+		font-size: 16px;
+		font-style: italic;
+		opacity: 0.65;
+		margin: 8px 0 0;
+	}
+
+	.introduction {
+		font-size: 15px;
+		line-height: 2.2;
+		letter-spacing: 0.05em;
+		margin: 36px 0;
+	}
+
+	.introduction p {
+		margin: 0;
+	}
+
+	.introduction p + p {
+		margin-top: 20px;
+	}
+
+	dl {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		column-gap: 48px;
+		row-gap: 16px;
+		align-items: baseline;
+		margin: 0;
+	}
+
+	dt {
+		font-family: var(--font-display);
+		font-size: 18px;
+		font-style: italic;
+	}
+
+	dd {
+		margin: 0;
+		font-size: 15px;
+		line-height: 1.8;
+		letter-spacing: 0.04em;
+	}
+	
+	@media (max-width: 600px) {
+		#about {
+			padding-inline: 24px;
+		}
+
+		.introduction {
+			font-size: 14px;
+			line-height: 2;
+		}
+
+		dl {
+			grid-template-columns: 1fr;
+			row-gap: 6px;
+		}
+
+		dt:not(:first-child) {
+			margin-top: 16px;
+		}
+
+		dd {
+			font-size: 14px;
+		}
+	}
+
+	.social-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px 32px;
+		margin-top: 48px;
+	}
+
+	.social-links a {
+		font-family: var(--font-display);
+		font-size: 18px;
+		font-style: italic;
+		color: inherit;
+		text-decoration: none;
+		padding-bottom: 4px;
+		border-bottom: 1px solid var(--color-accent);
+		transition: opacity 0.2s ease;
+	}
+
+	.social-links a:hover {
+		opacity: 0.6;
 	}
 </style>
